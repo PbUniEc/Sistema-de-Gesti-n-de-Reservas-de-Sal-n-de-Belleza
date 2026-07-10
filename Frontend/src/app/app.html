@@ -1,0 +1,56 @@
+<header class="encabezado">
+  <div class="marca">
+    <div class="marca-icono">✦</div>
+
+    <div>
+      <h1>Beauty Manager</h1>
+      <p>Gestión de Salón de Belleza</p>
+    </div>
+  </div>
+
+  <nav class="menu">
+    <a
+      routerLink="/"
+      routerLinkActive="activo"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Inicio
+    </a>
+
+    <a
+      routerLink="/clientes"
+      routerLinkActive="activo"
+    >
+      Clientes
+    </a>
+
+    <a
+      routerLink="/especialistas"
+      routerLinkActive="activo"
+    >
+      Especialistas
+    </a>
+
+    <a
+      routerLink="/servicios"
+      routerLinkActive="activo"
+    >
+      Servicios
+    </a>
+
+    <a
+      routerLink="/reservas"
+      routerLinkActive="activo"
+    >
+      Reservas
+    </a>
+  </nav>
+</header>
+
+<main class="contenido">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="pie">
+  <p>Sistema de Gestión de Reservas de Salón de Belleza</p>
+</footer>

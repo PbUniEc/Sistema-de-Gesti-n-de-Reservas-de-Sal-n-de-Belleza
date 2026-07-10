@@ -1,0 +1,100 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  padding: 18px 6%;
+  background: #ffffff;
+  border-bottom: 1px solid #eadfe5;
+  box-shadow: 0 4px 18px rgba(78, 42, 60, 0.08);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.marca-icono {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #8d4965;
+  color: white;
+  font-size: 25px;
+}
+
+.marca h1 {
+  margin: 0;
+  color: #4e2939;
+  font-size: 22px;
+}
+
+.marca p {
+  margin: 3px 0 0;
+  color: #8c7480;
+  font-size: 13px;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.menu a {
+  padding: 10px 14px;
+  border-radius: 9px;
+  color: #644b56;
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.menu a:hover {
+  background: #f5e8ee;
+  color: #8d4965;
+}
+
+.menu a.activo {
+  background: #8d4965;
+  color: white;
+}
+
+.contenido {
+  flex: 1;
+  width: min(1180px, 92%);
+  margin: 0 auto;
+  padding: 35px 0;
+}
+
+.pie {
+  padding: 18px;
+  text-align: center;
+  background: #4e2939;
+  color: #f9edf2;
+}
+
+.pie p {
+  margin: 0;
+}
+
+@media (max-width: 850px) {
+  .encabezado {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .menu {
+    width: 100%;
+  }
+}

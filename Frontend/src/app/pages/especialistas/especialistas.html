@@ -1,0 +1,302 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <span class="etiqueta">Administración</span>
+      <h2>Gestión de especialistas</h2>
+      <p>
+        Administra el personal, sus áreas de trabajo y horarios.
+      </p>
+    </div>
+
+    <div class="contador">
+      <span>{{ especialistas.length }}</span>
+      <small>especialistas registrados</small>
+    </div>
+  </div>
+
+  @if (mensaje) {
+    <div
+      class="mensaje"
+      [class.mensaje-exito]="tipoMensaje === 'exito'"
+      [class.mensaje-error]="tipoMensaje === 'error'"
+    >
+      {{ mensaje }}
+    </div>
+  }
+
+  <div class="contenido-grid">
+    <article class="tarjeta formulario-tarjeta">
+      <div class="tarjeta-titulo">
+        <span class="icono-titulo">
+          {{ editando ? '✎' : '+' }}
+        </span>
+
+        <div>
+          <h3>
+            {{
+              editando
+                ? 'Editar especialista'
+                : 'Nuevo especialista'
+            }}
+          </h3>
+
+          <p>
+            {{
+              editando
+                ? 'Modifica la información seleccionada.'
+                : 'Completa los datos del especialista.'
+            }}
+          </p>
+        </div>
+      </div>
+
+      <form
+        #especialistaForm="ngForm"
+        (ngSubmit)="guardarEspecialista(especialistaForm)"
+        novalidate
+      >
+        <div class="campo">
+          <label for="nombre">Nombre completo *</label>
+
+          <input
+            id="nombre"
+            name="nombre"
+            type="text"
+            placeholder="Ejemplo: Laura Sánchez"
+            [(ngModel)]="especialistaFormulario.nombre"
+            #nombre="ngModel"
+            required
+            maxlength="100"
+          >
+
+          @if (nombre.invalid && nombre.touched) {
+            <small class="campo-error">
+              El nombre es obligatorio.
+            </small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="area">Área o especialidad *</label>
+
+          <input
+            id="area"
+            name="area"
+            type="text"
+            placeholder="Ejemplo: Estilismo y corte"
+            [(ngModel)]="especialistaFormulario.area"
+            #area="ngModel"
+            required
+            maxlength="100"
+          >
+
+          @if (area.invalid && area.touched) {
+            <small class="campo-error">
+              El área es obligatoria.
+            </small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="telefono">Teléfono *</label>
+
+          <input
+            id="telefono"
+            name="telefono"
+            type="tel"
+            placeholder="Ejemplo: 0991234567"
+            [(ngModel)]="especialistaFormulario.telefono"
+            #telefono="ngModel"
+            required
+            maxlength="20"
+            pattern="[0-9+\-\s]{7,20}"
+          >
+
+          @if (telefono.invalid && telefono.touched) {
+            <small class="campo-error">
+              Ingresa un teléfono válido.
+            </small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="horario">Horario de atención *</label>
+
+          <textarea
+            id="horario"
+            name="horario"
+            rows="3"
+            placeholder="Ejemplo: Lunes a viernes, 09:00 - 17:00"
+            [(ngModel)]="especialistaFormulario.horario"
+            #horario="ngModel"
+            required
+            maxlength="150"
+          ></textarea>
+
+          @if (horario.invalid && horario.touched) {
+            <small class="campo-error">
+              El horario es obligatorio.
+            </small>
+          }
+        </div>
+
+        <div class="acciones-formulario">
+          <button
+            class="boton boton-principal"
+            type="submit"
+            [disabled]="guardando"
+          >
+            {{
+              guardando
+                ? 'Guardando...'
+                : editando
+                  ? 'Actualizar especialista'
+                  : 'Registrar especialista'
+            }}
+          </button>
+
+          @if (editando) {
+            <button
+              class="boton boton-secundario"
+              type="button"
+              (click)="cancelarEdicion(especialistaForm)"
+              [disabled]="guardando"
+            >
+              Cancelar
+            </button>
+          }
+        </div>
+      </form>
+    </article>
+
+    <article class="tarjeta listado-tarjeta">
+      <div class="listado-encabezado">
+        <div>
+          <h3>Especialistas registrados</h3>
+          <p>Personal disponible en el salón de belleza.</p>
+        </div>
+
+        <button
+          type="button"
+          class="boton-recargar"
+          (click)="cargarEspecialistas()"
+          [disabled]="cargando"
+          title="Actualizar lista"
+        >
+          ↻
+        </button>
+      </div>
+
+      <div class="buscador">
+        <span>⌕</span>
+
+        <input
+          type="search"
+          placeholder="Buscar por nombre, área, teléfono u horario..."
+          [(ngModel)]="busqueda"
+          (ngModelChange)="filtrarEspecialistas()"
+        >
+      </div>
+
+      @if (cargando) {
+        <div class="estado">
+          <div class="cargador"></div>
+          <p>Cargando especialistas...</p>
+        </div>
+      } @else if (especialistasFiltrados.length === 0) {
+        <div class="estado">
+          <div class="estado-icono">✂</div>
+
+          @if (busqueda) {
+            <h4>No se encontraron resultados</h4>
+            <p>Prueba con otro criterio de búsqueda.</p>
+          } @else {
+            <h4>No hay especialistas registrados</h4>
+            <p>
+              Utiliza el formulario para registrar el primero.
+            </p>
+          }
+        </div>
+      } @else {
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>Especialista</th>
+                <th>Área</th>
+                <th>Teléfono</th>
+                <th>Horario</th>
+                <th class="acciones-columna">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (
+                especialista of especialistasFiltrados;
+                track especialista.especialistaId
+              ) {
+                <tr>
+                  <td>
+                    <div class="especialista-info">
+                      <div class="avatar">
+                        {{
+                          especialista.nombre
+                            .charAt(0)
+                            .toUpperCase()
+                        }}
+                      </div>
+
+                      <div>
+                        <strong>
+                          {{ especialista.nombre }}
+                        </strong>
+
+                        <small>
+                          ID: {{ especialista.especialistaId }}
+                        </small>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>
+                    <span class="area">
+                      {{ especialista.area }}
+                    </span>
+                  </td>
+
+                  <td>{{ especialista.telefono }}</td>
+
+                  <td>{{ especialista.horario }}</td>
+
+                  <td>
+                    <div class="acciones-tabla">
+                      <button
+                        type="button"
+                        class="accion editar"
+                        (click)="
+                          seleccionarEspecialista(especialista)
+                        "
+                      >
+                        Editar
+                      </button>
+
+                      <button
+                        type="button"
+                        class="accion eliminar"
+                        (click)="
+                          eliminarEspecialista(especialista)
+                        "
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  </div>
+</section>

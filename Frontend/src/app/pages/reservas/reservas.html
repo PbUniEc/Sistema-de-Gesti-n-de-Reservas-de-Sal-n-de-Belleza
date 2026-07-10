@@ -1,0 +1,346 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <span class="etiqueta">Agenda</span>
+      <h2>Gestión de reservas</h2>
+      <p>
+        Programa y administra las citas del salón de belleza.
+      </p>
+    </div>
+
+    <div class="contador">
+      <span>{{ reservas.length }}</span>
+      <small>reservas registradas</small>
+    </div>
+  </div>
+
+  @if (mensaje) {
+    <div
+      class="mensaje"
+      [class.mensaje-exito]="tipoMensaje === 'exito'"
+      [class.mensaje-error]="tipoMensaje === 'error'"
+    >
+      {{ mensaje }}
+    </div>
+  }
+
+  <div class="contenido-grid">
+    <article class="tarjeta formulario-tarjeta">
+      <div class="tarjeta-titulo">
+        <span class="icono-titulo">
+          {{ editando ? '✎' : '+' }}
+        </span>
+
+        <div>
+          <h3>
+            {{ editando ? 'Editar reserva' : 'Nueva reserva' }}
+          </h3>
+
+          <p>
+            {{
+              editando
+                ? 'Modifica los datos de la cita.'
+                : 'Selecciona los datos de la nueva cita.'
+            }}
+          </p>
+        </div>
+      </div>
+
+      <form
+        #reservaForm="ngForm"
+        (ngSubmit)="guardarReserva(reservaForm)"
+        novalidate
+      >
+        <div class="campo">
+          <label for="clienteId">Cliente *</label>
+
+          <select
+            id="clienteId"
+            name="clienteId"
+            [(ngModel)]="reservaFormulario.clienteId"
+            #clienteId="ngModel"
+            required
+          >
+            <option [ngValue]="0" disabled>
+              Selecciona un cliente
+            </option>
+
+            @for (
+              cliente of clientes;
+              track cliente.clienteId
+            ) {
+              <option [ngValue]="cliente.clienteId">
+                {{ cliente.nombre }} - {{ cliente.telefono }}
+              </option>
+            }
+          </select>
+
+          @if (
+            clienteId.touched &&
+            reservaFormulario.clienteId === 0
+          ) {
+            <small class="campo-error">
+              Selecciona un cliente.
+            </small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="especialistaId">Especialista *</label>
+
+          <select
+            id="especialistaId"
+            name="especialistaId"
+            [(ngModel)]="reservaFormulario.especialistaId"
+            #especialistaId="ngModel"
+            required
+          >
+            <option [ngValue]="0" disabled>
+              Selecciona un especialista
+            </option>
+
+            @for (
+              especialista of especialistas;
+              track especialista.especialistaId
+            ) {
+              <option [ngValue]="especialista.especialistaId">
+                {{ especialista.nombre }} - {{ especialista.area }}
+              </option>
+            }
+          </select>
+
+          @if (
+            especialistaId.touched &&
+            reservaFormulario.especialistaId === 0
+          ) {
+            <small class="campo-error">
+              Selecciona un especialista.
+            </small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="servicioId">Servicio *</label>
+
+          <select
+            id="servicioId"
+            name="servicioId"
+            [(ngModel)]="reservaFormulario.servicioId"
+            #servicioId="ngModel"
+            required
+          >
+            <option [ngValue]="0" disabled>
+              Selecciona un servicio
+            </option>
+
+            @for (
+              servicio of servicios;
+              track servicio.servicioId
+            ) {
+              <option [ngValue]="servicio.servicioId">
+                {{ servicio.nombre }} -
+                ${{ servicio.precio.toFixed(2) }}
+              </option>
+            }
+          </select>
+
+          @if (
+            servicioId.touched &&
+            reservaFormulario.servicioId === 0
+          ) {
+            <small class="campo-error">
+              Selecciona un servicio.
+            </small>
+          }
+
+          @if (obtenerServicioSeleccionado(); as servicio) {
+            <div class="servicio-resumen">
+              <span>{{ servicio.categoria }}</span>
+              <strong>${{ servicio.precio.toFixed(2) }}</strong>
+              <small>{{ servicio.duracion }} minutos</small>
+            </div>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="fecha">Fecha y hora *</label>
+
+          <input
+            id="fecha"
+            name="fecha"
+            type="datetime-local"
+            [(ngModel)]="reservaFormulario.fecha"
+            #fecha="ngModel"
+            required
+          >
+
+          @if (fecha.invalid && fecha.touched) {
+            <small class="campo-error">
+              Selecciona la fecha y hora.
+            </small>
+          }
+        </div>
+
+        <div class="acciones-formulario">
+          <button
+            class="boton boton-principal"
+            type="submit"
+            [disabled]="guardando || cargandoCatalogos"
+          >
+            {{
+              guardando
+                ? 'Guardando...'
+                : editando
+                  ? 'Actualizar reserva'
+                  : 'Registrar reserva'
+            }}
+          </button>
+
+          @if (editando) {
+            <button
+              class="boton boton-secundario"
+              type="button"
+              (click)="cancelarEdicion(reservaForm)"
+              [disabled]="guardando"
+            >
+              Cancelar
+            </button>
+          }
+        </div>
+      </form>
+    </article>
+
+    <article class="tarjeta listado-tarjeta">
+      <div class="listado-encabezado">
+        <div>
+          <h3>Agenda de reservas</h3>
+          <p>Citas programadas en el salón de belleza.</p>
+        </div>
+
+        <button
+          type="button"
+          class="boton-recargar"
+          (click)="cargarReservas()"
+          [disabled]="cargando"
+          title="Actualizar lista"
+        >
+          ↻
+        </button>
+      </div>
+
+      <div class="buscador">
+        <span>⌕</span>
+
+        <input
+          type="search"
+          placeholder="Buscar por cliente, especialista, servicio o fecha..."
+          [(ngModel)]="busqueda"
+          (ngModelChange)="filtrarReservas()"
+        >
+      </div>
+
+      @if (cargando) {
+        <div class="estado">
+          <div class="cargador"></div>
+          <p>Cargando reservas...</p>
+        </div>
+      } @else if (reservasFiltradas.length === 0) {
+        <div class="estado">
+          <div class="estado-icono">▣</div>
+
+          @if (busqueda) {
+            <h4>No se encontraron resultados</h4>
+            <p>Prueba con otro criterio de búsqueda.</p>
+          } @else {
+            <h4>No hay reservas registradas</h4>
+            <p>Utiliza el formulario para crear la primera.</p>
+          }
+        </div>
+      } @else {
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha y hora</th>
+                <th>Cliente</th>
+                <th>Especialista</th>
+                <th>Servicio</th>
+                <th>Precio</th>
+                <th class="acciones-columna">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (
+                reserva of reservasFiltradas;
+                track reserva.reservaId
+              ) {
+                <tr>
+                  <td>
+                    <div class="fecha-info">
+                      <strong>
+                        {{ formatearFecha(reserva.fecha) }}
+                      </strong>
+                      <small>ID: {{ reserva.reservaId }}</small>
+                    </div>
+                  </td>
+
+                  <td>
+                    <div class="cliente-info">
+                      <div class="avatar">
+                        {{ reserva.cliente.charAt(0).toUpperCase() }}
+                      </div>
+
+                      <strong>{{ reserva.cliente }}</strong>
+                    </div>
+                  </td>
+
+                  <td>
+                    <strong>{{ reserva.especialista }}</strong>
+                    <small class="detalle">
+                      {{ reserva.area }}
+                    </small>
+                  </td>
+
+                  <td>
+                    <strong>{{ reserva.servicio }}</strong>
+                    <small class="detalle">
+                      {{ reserva.categoria }} ·
+                      {{ reserva.duracion }} min
+                    </small>
+                  </td>
+
+                  <td>
+                    <strong class="precio">
+                      ${{ reserva.precio.toFixed(2) }}
+                    </strong>
+                  </td>
+
+                  <td>
+                    <div class="acciones-tabla">
+                      <button
+                        type="button"
+                        class="accion editar"
+                        (click)="seleccionarReserva(reserva)"
+                      >
+                        Editar
+                      </button>
+
+                      <button
+                        type="button"
+                        class="accion eliminar"
+                        (click)="eliminarReserva(reserva)"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  </div>
+</section>

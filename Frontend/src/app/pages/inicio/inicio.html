@@ -1,0 +1,181 @@
+<section class="inicio">
+  <div class="hero">
+    <div class="hero-contenido">
+      <span class="etiqueta">Sistema administrativo</span>
+
+      <h2>
+        Gestiona tu salón de belleza de forma rápida y organizada
+      </h2>
+
+      <p>
+        Administra clientes, especialistas, servicios y reservas desde
+        una sola plataforma.
+      </p>
+
+      <div class="hero-acciones">
+        <a routerLink="/reservas" class="boton boton-principal">
+          Crear nueva reserva
+        </a>
+
+        <a routerLink="/clientes" class="boton boton-secundario">
+          Registrar cliente
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-ilustracion">
+      <div class="circulo circulo-grande"></div>
+      <div class="circulo circulo-mediano"></div>
+
+      <div class="tarjeta-flotante principal">
+        <span class="icono">✦</span>
+        <strong>Beauty Manager</strong>
+        <small>Tu salón bajo control</small>
+      </div>
+
+      <div class="tarjeta-flotante secundaria">
+        <span>▣</span>
+        <small>{{ totalReservas }} reservas</small>
+      </div>
+    </div>
+  </div>
+
+  @if (error) {
+    <div class="mensaje-error">
+      {{ error }}
+    </div>
+  }
+
+  <div class="seccion-titulo">
+    <div>
+      <span class="etiqueta">Resumen general</span>
+      <h3>Panel de información</h3>
+    </div>
+
+    <button
+      type="button"
+      class="boton-recargar"
+      (click)="cargarResumen()"
+      [disabled]="cargando"
+    >
+      {{ cargando ? 'Actualizando...' : 'Actualizar datos' }}
+    </button>
+  </div>
+
+  <div class="indicadores">
+    <article class="indicador">
+      <div class="indicador-icono">♙</div>
+
+      <div>
+        <span>Clientes</span>
+        <strong>{{ totalClientes }}</strong>
+        <small>registrados</small>
+      </div>
+    </article>
+
+    <article class="indicador">
+      <div class="indicador-icono">✂</div>
+
+      <div>
+        <span>Especialistas</span>
+        <strong>{{ totalEspecialistas }}</strong>
+        <small>disponibles</small>
+      </div>
+    </article>
+
+    <article class="indicador">
+      <div class="indicador-icono">✦</div>
+
+      <div>
+        <span>Servicios</span>
+        <strong>{{ totalServicios }}</strong>
+        <small>en el catálogo</small>
+      </div>
+    </article>
+
+    <article class="indicador">
+      <div class="indicador-icono">▣</div>
+
+      <div>
+        <span>Reservas</span>
+        <strong>{{ totalReservas }}</strong>
+        <small>registradas</small>
+      </div>
+    </article>
+  </div>
+
+  <div class="resumen-secundario">
+    <article class="tarjeta-resumen">
+      <div>
+        <span>Próximas reservas</span>
+        <strong>{{ proximasReservas }}</strong>
+        <p>Citas programadas desde la fecha actual.</p>
+      </div>
+
+      <div class="resumen-icono">◷</div>
+    </article>
+
+    <article class="tarjeta-resumen">
+      <div>
+        <span>Valor total registrado</span>
+        <strong>${{ valorReservas.toFixed(2) }}</strong>
+        <p>Suma de los servicios asociados a las reservas.</p>
+      </div>
+
+      <div class="resumen-icono">$</div>
+    </article>
+  </div>
+
+  <div class="seccion-titulo">
+    <div>
+      <span class="etiqueta">Accesos rápidos</span>
+      <h3>Administración del sistema</h3>
+    </div>
+  </div>
+
+  <div class="accesos">
+    <a routerLink="/clientes" class="acceso">
+      <div class="acceso-icono">♙</div>
+
+      <div>
+        <h4>Clientes</h4>
+        <p>Registra y administra la información de tus clientes.</p>
+      </div>
+
+      <span class="flecha">→</span>
+    </a>
+
+    <a routerLink="/especialistas" class="acceso">
+      <div class="acceso-icono">✂</div>
+
+      <div>
+        <h4>Especialistas</h4>
+        <p>Organiza el personal, las áreas y los horarios.</p>
+      </div>
+
+      <span class="flecha">→</span>
+    </a>
+
+    <a routerLink="/servicios" class="acceso">
+      <div class="acceso-icono">✦</div>
+
+      <div>
+        <h4>Servicios</h4>
+        <p>Administra precios, categorías y duraciones.</p>
+      </div>
+
+      <span class="flecha">→</span>
+    </a>
+
+    <a routerLink="/reservas" class="acceso">
+      <div class="acceso-icono">▣</div>
+
+      <div>
+        <h4>Reservas</h4>
+        <p>Programa, edita y consulta las citas del salón.</p>
+      </div>
+
+      <span class="flecha">→</span>
+    </a>
+  </div>
+</section>

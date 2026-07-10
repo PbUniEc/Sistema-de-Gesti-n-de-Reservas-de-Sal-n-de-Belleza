@@ -1,0 +1,280 @@
+<section class="pagina">
+  <div class="encabezado-pagina">
+    <div>
+      <span class="etiqueta">Administración</span>
+      <h2>Gestión de clientes</h2>
+      <p>
+        Registra, consulta, actualiza y elimina la información de los clientes.
+      </p>
+    </div>
+
+    <div class="contador">
+      <span>{{ clientes.length }}</span>
+      <small>clientes registrados</small>
+    </div>
+  </div>
+
+  @if (mensaje) {
+    <div
+      class="mensaje"
+      [class.mensaje-exito]="tipoMensaje === 'exito'"
+      [class.mensaje-error]="tipoMensaje === 'error'"
+    >
+      {{ mensaje }}
+    </div>
+  }
+
+  <div class="contenido-grid">
+    <article class="tarjeta formulario-tarjeta">
+      <div class="tarjeta-titulo">
+        <div>
+          <span class="icono-titulo">
+            {{ editando ? '✎' : '+' }}
+          </span>
+
+          <div>
+            <h3>
+              {{ editando ? 'Editar cliente' : 'Nuevo cliente' }}
+            </h3>
+
+            <p>
+              {{
+                editando
+                  ? 'Modifica la información seleccionada.'
+                  : 'Completa los datos del nuevo cliente.'
+              }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <form
+        #clienteForm="ngForm"
+        (ngSubmit)="guardarCliente(clienteForm)"
+        novalidate
+      >
+        <div class="campo">
+          <label for="nombre">Nombre completo *</label>
+
+          <input
+            id="nombre"
+            name="nombre"
+            type="text"
+            placeholder="Ejemplo: María López"
+            [(ngModel)]="clienteFormulario.nombre"
+            #nombre="ngModel"
+            required
+            maxlength="100"
+          >
+
+          @if (nombre.invalid && nombre.touched) {
+            <small class="campo-error">
+              El nombre es obligatorio.
+            </small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="telefono">Teléfono *</label>
+
+          <input
+            id="telefono"
+            name="telefono"
+            type="tel"
+            placeholder="Ejemplo: 0991234567"
+            [(ngModel)]="clienteFormulario.telefono"
+            #telefono="ngModel"
+            required
+            maxlength="20"
+            pattern="[0-9+\-\s]{7,20}"
+          >
+
+          @if (telefono.invalid && telefono.touched) {
+            <small class="campo-error">
+              Ingresa un teléfono válido de al menos 7 dígitos.
+            </small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="email">Correo electrónico *</label>
+
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="Ejemplo: cliente@gmail.com"
+            [(ngModel)]="clienteFormulario.email"
+            #email="ngModel"
+            required
+            email
+            maxlength="100"
+          >
+
+          @if (email.invalid && email.touched) {
+            <small class="campo-error">
+              Ingresa un correo electrónico válido.
+            </small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="direccion">Dirección</label>
+
+          <textarea
+            id="direccion"
+            name="direccion"
+            rows="3"
+            placeholder="Dirección del cliente"
+            [(ngModel)]="clienteFormulario.direccion"
+            maxlength="200"
+          ></textarea>
+        </div>
+
+        <div class="acciones-formulario">
+          <button
+            class="boton boton-principal"
+            type="submit"
+            [disabled]="guardando"
+          >
+            {{
+              guardando
+                ? 'Guardando...'
+                : editando
+                  ? 'Actualizar cliente'
+                  : 'Registrar cliente'
+            }}
+          </button>
+
+          @if (editando) {
+            <button
+              class="boton boton-secundario"
+              type="button"
+              (click)="cancelarEdicion(clienteForm)"
+              [disabled]="guardando"
+            >
+              Cancelar
+            </button>
+          }
+        </div>
+      </form>
+    </article>
+
+    <article class="tarjeta listado-tarjeta">
+      <div class="listado-encabezado">
+        <div>
+          <h3>Clientes registrados</h3>
+          <p>Información almacenada en la base de datos.</p>
+        </div>
+
+        <button
+          type="button"
+          class="boton-recargar"
+          (click)="cargarClientes()"
+          [disabled]="cargando"
+          title="Actualizar lista"
+        >
+          ↻
+        </button>
+      </div>
+
+      <div class="buscador">
+        <span>⌕</span>
+
+        <input
+          type="search"
+          placeholder="Buscar por nombre, teléfono, correo o dirección..."
+          [(ngModel)]="busqueda"
+          (ngModelChange)="filtrarClientes()"
+        >
+      </div>
+
+      @if (cargando) {
+        <div class="estado">
+          <div class="cargador"></div>
+          <p>Cargando clientes...</p>
+        </div>
+      } @else if (clientesFiltrados.length === 0) {
+        <div class="estado">
+          <div class="estado-icono">♙</div>
+
+          @if (busqueda) {
+            <h4>No se encontraron resultados</h4>
+            <p>Prueba utilizando otro criterio de búsqueda.</p>
+          } @else {
+            <h4>No hay clientes registrados</h4>
+            <p>Utiliza el formulario para agregar el primer cliente.</p>
+          }
+        </div>
+      } @else {
+        <div class="tabla-contenedor">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Contacto</th>
+                <th>Dirección</th>
+                <th class="acciones-columna">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (
+                cliente of clientesFiltrados;
+                track cliente.clienteId
+              ) {
+                <tr>
+                  <td>
+                    <div class="cliente-info">
+                      <div class="avatar">
+                        {{ cliente.nombre.charAt(0).toUpperCase() }}
+                      </div>
+
+                      <div>
+                        <strong>{{ cliente.nombre }}</strong>
+                        <small>ID: {{ cliente.clienteId }}</small>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>
+                    <div class="contacto">
+                      <span>{{ cliente.telefono }}</span>
+                      <small>{{ cliente.email }}</small>
+                    </div>
+                  </td>
+
+                  <td>
+                    {{ cliente.direccion || 'Sin dirección registrada' }}
+                  </td>
+
+                  <td>
+                    <div class="acciones-tabla">
+                      <button
+                        type="button"
+                        class="accion editar"
+                        title="Editar cliente"
+                        (click)="seleccionarCliente(cliente)"
+                      >
+                        Editar
+                      </button>
+
+                      <button
+                        type="button"
+                        class="accion eliminar"
+                        title="Eliminar cliente"
+                        (click)="eliminarCliente(cliente)"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  </div>
+</section>
